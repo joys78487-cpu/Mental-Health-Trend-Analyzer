@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard • Mental Health Trend Analyzer{% endblock %}
+
+{% block content %}
+  <div class="row" style="margin-top: 18px; justify-content: space-between;">
+    <div class="muted small">
+      {% if dataset %}
+        Current dataset: <strong>{{ dataset.original_filename }}</strong> (ID {{ dataset.id }})
+      {% else %}
+        No dataset selected
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="grid">
+    <div class="card">
+      <h2>1) Upload Dataset (CSV)</h2>
+      <p class="muted">
+        Required columns (case-insensitive): <strong>Stress</strong>, <strong>Anxiety</strong>, <strong>Sleep Hours</strong>, <strong>Screen Time</strong>, <strong>Exercise Frequency</strong>.
+        Optional: <strong>Age</strong>, <strong>Occupation</strong>.
+      </p>
+
+      <form class="form" action="{% url 'analyzer:upload_csv' %}" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row">
+          {{ upload_form.file }}
+          <button class="btn" type="submit">Upload</button>
+        </div>
+        <div class="help">{{ upload_form.file.help_text }}</div>
+      </form>
+
+      {% if has_dataset %}
+        <div class="divider"></div>
+        <h3>Filters (Bonus)</h3>
+        <div class="row">
+          <label class="field">
+            <span>Age group</span>
+            <select id="ageGroup">
+              <option value="">All</option>
+              {% for g in filters.age_groups %}
+                <option value="{{ g }}">{{ g }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Occupation</span>
+            <select id="occupation">
+              <option value="">All</option>
+              {% for o in filters.occupations %}
+                <option value="{{ o }}">{{ o }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <button class="btn btn--secondary" id="applyFilters" type="button">Apply</button>
+        </div>
+        <p class="muted small">Filters update charts dynamically (no page reload).</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>2) Personalized Insights + Prediction</h2>
+      <p class="muted">
+        Score formula: <code>Score = (Sleep * 2 + Exercise * 2) - (Stress + Anxiety + Screen Time)</code>
+      </p>
+
+      <form class="form" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="personal_insights" />
+
+        <div class="form-grid">
+          <label class="field">
+            <span>{{ insights_form.sleep_hours.label }}</span>
+            {{ insights_form.sleep_hours }}
+          </label>
+          <label class="field">
+            <span>{{ insights_form.screen_time_hours.label }}</span>
+            {{ insights_form.screen_time_hours }}
+          </label>
+          <label class="field">
+            <span>{{ insights_form.exercise_frequency.label }}</span>
+            {{ insights_form.exercise_frequency }}
+          </label>
+          <label class="field">
+            <span>{{ insights_form.stress_level.label }}</span>
+            {{ insights_form.stress_level }}
+          </label>
+          <label class="field">
+            <span>{{ insights_form.anxiety_level.label }}</span>
+            {{ insights_form.anxiety_level }}
+          </label>
+        </div>
+
+        <div class="row">
+          <button class="btn" type="submit">Generate Insights</button>
+        </div>
+      </form>
+
+      {% if personal_result %}
+        <div class="divider"></div>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi__label">Mental health score</div>
+            <div class="kpi__value">{{ personal_result.score }}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi__label">Risk level</div>
+            <div class="kpi__value">{{ personal_result.risk_level }}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi__label">Predicted stress</div>
+            <div class="kpi__value">{{ predicted_stress }}</div>
+          </div>
+        </div>
+        <div class="suggestions">
+          <h3>Suggestions</h3>
+          <ul>
+            {% for s in personal_result.suggestions %}
+              <li>{{ s }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3) Dataset Insights Dashboard</h2>
+    {% if not has_dataset %}
+      <p class="muted">Upload a CSV to see metrics and charts.</p>
+    {% else %}
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi__label">Rows analyzed</div>
+          <div class="kpi__value" id="kpiRows">{{ metrics.rows }}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi__label">Average stress</div>
+          <div class="kpi__value" id="kpiStress">{{ metrics.avg_stress }}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi__label">Average anxiety</div>
+          <div class="kpi__value" id="kpiAnxiety">{{ metrics.avg_anxiety }}</div>
+        </div>
+      </div>
+
+      <div class="charts">
+        <div class="chart">
+          <div class="chart__title">Average Stress & Anxiety (Bar)</div>
+          <img id="chartAvgBar" src="{{ charts.avg_bar }}" alt="Average bar chart" />
+        </div>
+        <div class="chart">
+          <div class="chart__title">Stress by Occupation (Box)</div>
+          <img id="chartStressBox" src="{{ charts.stress_box }}" alt="Stress box plot" />
+        </div>
+        <div class="chart">
+          <div class="chart__title">Stress Trend (Line)</div>
+          <img id="chartStressLine" src="{{ charts.stress_line }}" alt="Stress line chart" />
+        </div>
+        <div class="chart">
+          <div class="chart__title">Correlation Heatmap (Sleep/Stress/Screen/Anxiety/Exercise)</div>
+          <img id="chartHeatmap" src="{{ charts.corr_heatmap }}" alt="Correlation heatmap" />
+        </div>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+

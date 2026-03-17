@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Upload History • Mental Health Trend Analyzer{% endblock %}
+
+{% block content %}
+  <section class="card" style="margin-top: 18px;">
+    <div class="row" style="justify-content: space-between;">
+      <div>
+        <h2>Upload History (SQLite-backed)</h2>
+        <p class="muted small">
+          These rows come from <code>db.sqlite3</code> table <code>analyzer_datasetupload</code>.
+          You can view/edit them using Django Admin or DB Browser for SQLite.
+        </p>
+      </div>
+      <div class="row">
+        <a class="btn btn--secondary" href="{% url 'analyzer:dashboard' %}">Back to Dashboard</a>
+        <a class="btn" href="/admin/">Open Admin</a>
+      </div>
+    </div>
+
+    {% if not uploads %}
+      <div class="divider"></div>
+      <p class="muted">No uploads yet. Go back and upload a CSV.</p>
+    {% else %}
+      <div class="divider"></div>
+      <div style="overflow:auto;">
+        <table style="width:100%; border-collapse: collapse; min-width: 760px;">
+          <thead>
+            <tr style="text-align:left; color: var(--muted); font-size: 12px;">
+              <th style="padding:10px; border-bottom: 1px solid var(--border);">ID</th>
+              <th style="padding:10px; border-bottom: 1px solid var(--border);">Filename</th>
+              <th style="padding:10px; border-bottom: 1px solid var(--border);">Uploaded</th>
+              <th style="padding:10px; border-bottom: 1px solid var(--border);">Rows</th>
+              <th style="padding:10px; border-bottom: 1px solid var(--border);">Avg Stress</th>
+              <th style="padding:10px; border-bottom: 1px solid var(--border);">Avg Anxiety</th>
+              <th style="padding:10px; border-bottom: 1px solid var(--border);">File</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in uploads %}
+              <tr>
+                <td style="padding:10px; border-bottom: 1px solid var(--border);">{{ u.id }}</td>
+                <td style="padding:10px; border-bottom: 1px solid var(--border);">{{ u.original_filename }}</td>
+                <td style="padding:10px; border-bottom: 1px solid var(--border);">{{ u.uploaded_at }}</td>
+                <td style="padding:10px; border-bottom: 1px solid var(--border);">{{ u.rows }}</td>
+                <td style="padding:10px; border-bottom: 1px solid var(--border);">{{ u.avg_stress }}</td>
+                <td style="padding:10px; border-bottom: 1px solid var(--border);">{{ u.avg_anxiety }}</td>
+                <td style="padding:10px; border-bottom: 1px solid var(--border);">
+                  <a href="{{ u.file.url }}" style="color: #93c5fd;">download</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
+

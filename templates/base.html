@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  {% load static %}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Mental Health Trend Analyzer{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'analyzer/style.css' %}" />
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div>
+          <div class="brand">Mental Health Trend Analyzer</div>
+          <div class="subtitle">Upload → clean → analyze → visualize → personalize</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      {% if messages %}
+        <div class="messages">
+          {% for message in messages %}
+            <div class="message message--{{ message.tags|default:'info' }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <span>Created by Joydeep Singh Kalra</span>
+      </div>
+    </footer>
+
+    <script src="{% static 'analyzer/app.js' %}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
+
